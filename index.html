@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USI Hub 2.0 — Project Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0B2559;--navy2:#1A3A8F;--orange:#F06B1F;--orange2:#FEA97A;
+  --teal:#0E7A6E;--teal-bg:#D1FAF5;--sky:#E8F0FE;
+  --text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;
+  --white:#FFFFFF;--surface:#F8F9FC;--surface2:#F1F3F9;
+  --green:#059669;--green-bg:#D1FAE5;
+  --red:#DC2626;--red-bg:#FEE2E2;
+  --amber:#D97706;--amber-bg:#FEF3C7;
+  --purple:#7C3AED;--purple-bg:#EDE9FE;
+  --r:10px;--r2:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);overflow:hidden}
+
+/* LAYOUT */
+.app{display:flex;height:100vh}
+.sidebar{width:230px;min-width:230px;background:var(--navy);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* SIDEBAR */
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{display:flex;align-items:center;gap:9px}
+.sb-mark{width:30px;height:30px;border-radius:7px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:900;font-size:15px;color:#fff}
+.sb-name{font-size:14px;font-weight:600;color:#fff;line-height:1.2}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+.sb-section{padding:12px 12px 4px;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.sb-link{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:8px;margin:1px 8px;cursor:pointer;transition:background .15s;font-size:13px;font-weight:400;color:rgba(255,255,255,.6)}
+.sb-link:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.sb-link.active{background:rgba(255,255,255,.12);color:#fff;font-weight:500}
+.sb-link .icon{font-size:14px;width:18px;text-align:center}
+.sb-bottom{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-save-pill{font-size:11px;text-align:center;padding:6px 10px;border-radius:6px;background:rgba(5,150,105,.15);color:#6EE7B7;cursor:default}
+
+/* TOP BAR */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10}
+.topbar-title{font-size:16px;font-weight:600;color:var(--navy)}
+.topbar-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-btn{font-size:12px;padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.tb-btn:hover{background:var(--surface);color:var(--text);border-color:var(--navy2)}
+.tb-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tb-btn.primary:hover{background:var(--navy2)}
+.last-saved{font-size:11px;color:var(--muted)}
+
+/* CONTENT */
+.content{padding:28px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:22px 24px;margin-bottom:18px}
+.card-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+
+/* GRID HELPERS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── PAGE 0: OVERVIEW ── */
+.overview-hero{background:var(--navy);border-radius:var(--r2);padding:28px 32px;margin-bottom:18px;position:relative;overflow:hidden}
+.overview-hero::before{content:'';position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:36px 36px}
+.oh-eyebrow{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange2);margin-bottom:8px}
+.oh-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#fff;line-height:1.15;letter-spacing:-1px;margin-bottom:8px}
+.oh-title em{color:var(--orange);font-style:normal}
+.oh-sub{font-size:14px;color:rgba(255,255,255,.5);line-height:1.65;max-width:500px}
+.oh-stats{display:flex;gap:28px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.oh-stat .num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;line-height:1}
+.oh-stat .num em{color:var(--orange);font-style:normal}
+.oh-stat .lbl{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.mc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.mc-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--navy);line-height:1}
+.mc-sub{font-size:11px;margin-top:4px}
+.mc-sub.up{color:var(--green)} .mc-sub.down{color:var(--red)} .mc-sub.neutral{color:var(--muted)}
+
+/* SIMILARITY GAUGE */
+.sim-wrap{display:flex;gap:24px;align-items:flex-start}
+.sim-radar{flex:0 0 260px}
+.sim-bars{flex:1}
+.sim-row{margin-bottom:12px}
+.sim-row-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sim-row-label{font-size:12px;font-weight:500;color:var(--text)}
+.sim-row-scores{font-size:11px;color:var(--muted)}
+.sim-track{height:6px;background:var(--surface2);border-radius:3px;position:relative;overflow:visible}
+.sim-fill-now{height:100%;border-radius:3px;background:var(--red);position:absolute;top:0;left:0;transition:width .6s}
+.sim-fill-v2{height:100%;border-radius:3px;position:absolute;top:0;left:0;transition:width .6s;opacity:.35}
+.sim-legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+.sim-dot{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.sim-dot::before{content:'';width:10px;height:3px;border-radius:2px;display:inline-block}
+
+/* ── PAGE 1: PAIN POINTS ── */
+.pain-table{width:100%;border-collapse:collapse}
+.pain-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:8px 12px;text-align:left;background:var(--surface2);border-bottom:1px solid var(--border)}
+.pain-table td{font-size:13px;padding:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.pain-table tr:last-child td{border-bottom:none}
+.pain-table tr:hover td{background:var(--surface)}
+.severity{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px}
+.sev-critical{background:var(--red-bg);color:var(--red)}
+.sev-high{background:var(--amber-bg);color:var(--amber)}
+.sev-medium{background:var(--sky);color:var(--navy2)}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.note-inline{font-size:11px;color:var(--muted);margin-top:3px;font-style:italic}
+
+/* ── PAGE 2: BOOKFACE LESSONS ── */
+.lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lesson-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:box-shadow .2s}
+.lesson-card:hover{box-shadow:0 6px 24px rgba(11,37,89,.07)}
+.lc-icon{font-size:24px;margin-bottom:10px}
+.lc-yc{font-size:11px;font-weight:600;color:var(--orange);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.lc-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px;line-height:1.35}
+.lc-yc-text{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.55;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.lc-uii-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:4px}
+.lc-uii-text{font-size:12px;color:var(--text);line-height:1.55}
+.lc-priority{display:inline-block;margin-top:10px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px}
+
+/* ── PAGE 3: FEATURE ROADMAP ── */
+.feature-filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ff-btn{font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.ff-btn:hover,.ff-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.feature-list{display:flex;flex-direction:column;gap:8px}
+.feature-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s}
+.feature-item:hover{border-color:var(--navy2)}
+.feature-item.done{opacity:.6}
+.feature-item.done .fi-title{text-decoration:line-through;color:var(--muted)}
+.fi-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;font-size:11px}
+.feature-item.done .fi-check{background:var(--green);border-color:var(--green);color:#fff}
+.fi-body{flex:1}
+.fi-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.fi-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.fi-meta{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.fi-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.fi-phase{font-size:10px;color:var(--muted)}
+.fi-inspired{font-size:10px;color:var(--teal);font-style:italic}
+.progress-bar-wrap{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.progress-bar-fill{height:100%;background:var(--green);border-radius:3px;transition:width .4s}
+
+/* ── PAGE 4: INTERVIEW KIT ── */
+.iq-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.iq-header{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;cursor:pointer;transition:background .15s}
+.iq-header:hover{background:var(--surface)}
+.iq-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;margin-top:1px}
+.iq-q{flex:1}
+.iq-q-text{font-size:13px;font-weight:500;color:var(--text);line-height:1.5;margin-bottom:2px}
+.iq-phase-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;display:inline-block}
+.iq-status{margin-left:auto;display:flex;align-items:center;gap:8px}
+.iq-check{width:22px;height:22px;border:1.5px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;flex-shrink:0}
+.iq-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.iq-body{padding:0 18px 16px 58px;display:none}
+.iq-card.open .iq-body{display:block}
+.iq-why{font-size:12px;color:var(--muted);line-height:1.6;font-style:italic;margin-bottom:10px;padding:10px 12px;background:var(--surface);border-radius:7px;border-left:3px solid var(--orange)}
+.iq-probes{list-style:none;margin-bottom:12px}
+.iq-probes li{font-size:12px;color:var(--muted);padding:3px 0;line-height:1.5}
+.iq-probes li::before{content:"→ ";color:var(--border)}
+.iq-note-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px}
+.iq-note{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);resize:vertical;min-height:60px;outline:none;transition:border-color .15s}
+.iq-note:focus{border-color:var(--navy2)}
+.iq-progress-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:14px 18px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border)}
+
+/* ── PAGE 5: PROJECT BOARD ── */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+.board-col{background:var(--surface2);border-radius:var(--r);padding:12px}
+.bc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bc-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.bc-count{font-size:11px;font-weight:600;background:#fff;border:1px solid var(--border);border-radius:4px;padding:1px 7px;color:var(--navy)}
+.board-task{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:grab;font-size:12px;line-height:1.5;transition:box-shadow .15s}
+.board-task:hover{box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.bt-tag{font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:6px;text-transform:uppercase}
+.bt-text{color:var(--text);font-weight:500;margin-bottom:4px}
+.bt-meta{font-size:10px;color:var(--muted)}
+.add-task-btn{width:100%;padding:8px;border:1px dashed var(--border);border-radius:7px;background:none;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s}
+.add-task-btn:hover{border-color:var(--navy2);color:var(--navy);background:#fff}
+
+/* ── PAGE 6: NOTES FEED ── */
+.notes-input-area{background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:18px}
+.ni-textarea{width:100%;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);resize:none;min-height:80px;line-height:1.65}
+.ni-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.ni-tags{display:flex;gap:6px;flex-wrap:wrap}
+.ni-tag-btn{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif}
+.ni-tag-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.post-note-btn{background:var(--navy);color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.post-note-btn:hover{opacity:.85}
+.note-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;display:flex;gap:12px}
+.nc-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.nc-body{flex:1}
+.nc-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.nc-author{font-size:13px;font-weight:500;color:var(--navy)}
+.nc-time{font-size:11px;color:var(--muted)}
+.nc-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.nc-text{font-size:13px;color:var(--text);line-height:1.65}
+.nc-del{margin-left:auto;font-size:11px;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px;border:none;background:none;transition:color .15s}
+.nc-del:hover{color:var(--red)}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;z-index:999;pointer-events:none}
+#toast.show{opacity:1}
+
+/* MISC */
+.tag-pill{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px}
+.section-hed{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px;margin-top:4px}
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+textarea,input{font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <div class="sb-mark">U</div>
+      <div><div class="sb-name">UII Hub 2.0</div><div class="sb-sub">Project Dashboard</div></div>
+    </div>
+  </div>
+  <div class="sb-section">Overview</div>
+  <div class="sb-link active" onclick="nav(0)" id="nav-0"><span class="icon">🏠</span> Dashboard</div>
+  <div class="sb-section">Research</div>
+  <div class="sb-link" onclick="nav(1)" id="nav-1"><span class="icon">⚠️</span> Pain Points</div>
+  <div class="sb-link" onclick="nav(2)" id="nav-2"><span class="icon">📚</span> Bookface Lessons</div>
+  <div class="sb-section">Planning</div>
+  <div class="sb-link" onclick="nav(3)" id="nav-3"><span class="icon">🧩</span> Feature Roadmap</div>
+  <div class="sb-link" onclick="nav(4)" id="nav-4"><span class="icon">🎙️</span> Interview Kit</div>
+  <div class="sb-section">Execution</div>
+  <div class="sb-link" onclick="nav(5)" id="nav-5"><span class="icon">📋</span> Project Board</div>
+  <div class="sb-link" onclick="nav(6)" id="nav-6"><span class="icon">📝</span> Notes Feed</div>
+  <div class="sb-bottom">
+    <div class="sb-save-pill" id="save-status">✓ All changes saved</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="page-title">Dashboard</span>
+    <span class="topbar-badge" id="page-phase" style="background:var(--sky);color:var(--navy2)">Phase 1 — Research</span>
+    <div class="topbar-right">
+      <span class="last-saved" id="last-saved-label">Saved just now</span>
+      <button class="tb-btn" onclick="exportProject()">⬇ Export</button>
+      <button class="tb-btn primary" onclick="showAddNote()">+ Log update</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- PAGE 0: DASHBOARD -->
+  <div class="page active" id="page-0">
+    <div class="overview-hero">
+      <div class="oh-eyebrow">UII — Institute of Innovation · UEH University</div>
+      <div class="oh-title">USI Hub <em>2.0</em></div>
+      <div class="oh-sub">From a forgotten SharePoint with 10 visits/week → an AI-powered incubation OS. Inspired by Y Combinator's Bookface, built for Vietnam.</div>
+      <div class="oh-stats">
+        <div class="oh-stat"><div class="num"><em id="ov-features-done">0</em>/<span id="ov-features-total">0</span></div><div class="lbl">Features planned</div></div>
+        <div class="oh-stat"><div class="num"><em id="ov-iq-done">0</em>/8</div><div class="lbl">Interviews done</div></div>
+        <div class="oh-stat"><div class="num"><em id="ov-notes">0</em></div><div class="lbl">Project updates</div></div>
+        <div class="oh-stat"><div class="num"><em>35%</em></div><div class="lbl">Similar to Bookface now</div></div>
+      </div>
+    </div>
+
+    <div class="grid4" style="margin-bottom:18px">
+      <div class="metric-card"><div class="mc-label">Current visits/week</div><div class="mc-val">~10</div><div class="mc-sub down">⚠ Compliance-only usage</div></div>
+      <div class="metric-card"><div class="mc-label">Platform (current)</div><div class="mc-val" style="font-size:18px;padding-top:4px">SharePoint</div><div class="mc-sub neutral">Microsoft 365 tenant</div></div>
+      <div class="metric-card"><div class="mc-label">Vision similarity to YC</div><div class="mc-val" style="color:var(--green)">61%</div><div class="mc-sub up">↑ Our roadmap target</div></div>
+      <div class="metric-card"><div class="mc-label">Active startups</div><div class="mc-val">12</div><div class="mc-sub neutral">Across 2 cohorts</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Similarity Analysis: USI Hub vs Y Combinator Bookface</div>
+      <div class="card-desc">Feature-by-feature weighted comparison. Red = current state. Orange tint = USI Hub 2.0 vision target.</div>
+      <div class="sim-wrap">
+        <div class="sim-radar"><canvas id="radar-chart" width="260" height="260"></canvas></div>
+        <div class="sim-bars" id="sim-bars-container"></div>
+      </div>
+      <div class="sim-legend" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="sim-dot" style="color:var(--muted)"><span style="width:10px;height:3px;border-radius:2px;background:var(--red);display:inline-block;margin-right:5px"></span>Current USI Hub (SharePoint)</div>
+        <div class="sim-dot" style="color:var(--muted)"><span style="width:10px;height:3px;border-radius:2px;background:var(--orange);display:inline-block;margin-right:5px;opacity:.6"></span>USI Hub 2.0 vision</div>
+        <div class="sim-dot" style="color:var(--muted)"><span style="width:10px;height:3px;border-radius:2px;background:var(--green);display:inline-block;margin-right:5px"></span>Bookface benchmark</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">📌 Phase progress</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Phase 1 — Research & Design</span><span style="color:var(--orange);font-weight:500">In Progress</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:15%;background:var(--orange)"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Phase 2 — Build MVP</span><span style="color:var(--muted)">Not started</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Phase 3 — Funding & IP</span><span style="color:var(--muted)">Not started</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Phase 4 — Scale & License</span><span style="color:var(--muted)">Not started</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%"></div></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">🔔 Recent updates</div>
+        <div id="recent-notes-preview" style="margin-top:8px">
+          <div style="font-size:12px;color:var(--muted);text-align:center;padding:24px 0">No updates yet. Click "Log update" to add one.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: PAIN POINTS -->
+  <div class="page" id="page-1">
+    <div class="card">
+      <div class="card-title">⚠️ USI Hub Pain Point Analysis</div>
+      <div class="card-desc">Diagnosed from usage data (10 visits/week), SharePoint guidelines, and user behavior patterns. Each pain maps to a Bookface-inspired solution.</div>
+      <table class="pain-table">
+        <thead><tr><th>#</th><th>Pain Point</th><th>Root Cause</th><th>Impact</th><th>Bookface Solution</th><th>Severity</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:var(--navy)">P1</td><td><strong>Compliance-only usage</strong><div class="note-inline">People open it only when required to submit meeting reports</div></td><td>Zero intrinsic value. No reason to visit unless forced.</td><td>0% voluntary engagement. No community, no data.</td><td>Forum + AI give answers founders need daily → they come back voluntarily</td><td><span class="severity sev-critical">Critical</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P2</td><td><strong>Wrong tool (SharePoint)</strong><div class="note-inline">Designed for enterprise document storage, not startup support</div></td><td>Platform misalignment — tool ≠ job-to-be-done.</td><td>UX friction → abandonment → zero adoption.</td><td>Purpose-built incubation OS with startup-native UX</td><td><span class="severity sev-critical">Critical</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P3</td><td><strong>Operator bottleneck</strong><div class="note-inline">SGA can't update startup data themselves → operator does it</div></td><td>Too complex for self-serve. Permission model broken.</td><td>Stale data, operator overloaded, SGA disengaged.</td><td>Simple self-serve profiles. SGA owns their startup data.</td><td><span class="severity sev-critical">Critical</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P4</td><td><strong>No answers in real time</strong><div class="note-inline">Founders stuck → no way to ask the community</div></td><td>No forum, no Q&A, no peer network on platform.</td><td>Founders use WhatsApp, Google, cold outreach instead.</td><td>Bookface-style Q&A forum with alumni answers</td><td><span class="severity sev-critical">Critical</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P5</td><td><strong>No intelligence layer</strong><div class="note-inline">No health scores, no early warnings, no predictions</div></td><td>SharePoint has no analytics capability for this use case.</td><td>Leadership flying blind. At-risk startups undetected.</td><td>AI analytics: health scores, milestone tracking, early warnings</td><td><span class="severity sev-high">High</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P6</td><td><strong>No safe space</strong><div class="note-inline">Founders won't share failures or real problems</div></td><td>SharePoint is "official" — feels like being watched.</td><td>Real problems hidden until too late. SGA support ineffective.</td><td>Private cohort channels. Trust-first community design.</td><td><span class="severity sev-high">High</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P7</td><td><strong>No knowledge base</strong><div class="note-inline">Playbooks, templates, guides scattered or inaccessible</div></td><td>Documents exist but aren't searchable or curated.</td><td>Founders reinvent the wheel every cohort.</td><td>Structured knowledge base powering AI assistant (RAG)</td><td><span class="severity sev-high">High</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P8</td><td><strong>No network visibility</strong><div class="note-inline">Founders don't know who else is in the ecosystem</div></td><td>No directory, no profiles, no peer connection tools.</td><td>Missed collaboration, missed hiring, missed warm intros.</td><td>Startup directory + expert/mentor/investor map</td><td><span class="severity sev-medium">Medium</span></td></tr>
+          <tr><td style="font-weight:600;color:var(--navy)">P9</td><td><strong>Mobile inaccessible</strong><div class="note-inline">SharePoint on mobile is nearly unusable</div></td><td>SharePoint mobile is an afterthought.</td><td>Zero on-the-go access. Founders aged 22–30 prefer mobile.</td><td>Responsive-first design + future mobile app</td><td><span class="severity sev-medium">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE 2: BOOKFACE LESSONS -->
+  <div class="page" id="page-2">
+    <div class="card" style="background:var(--navy);border-color:var(--navy)">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange2);margin-bottom:8px">How Bookface was built</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;color:#fff;font-weight:700;margin-bottom:8px;letter-spacing:-.5px">Garry Tan built v1 alone in 2013 — from memory, not requirements.</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.7;max-width:700px">He was a YC founder (Posterous, S08) before becoming a partner. He didn't ask "what features should a founder platform have?" — he asked "what did I desperately need when I was building Posterous that I didn't have?" Then he built exactly that. No PRD. No stakeholder review. Shipped to the next batch.</div>
+    </div>
+    <div class="lesson-grid">
+      <div class="lesson-card">
+        <div class="lc-icon">⚡</div>
+        <div class="lc-yc">YC Bookface principle #1</div>
+        <div class="lc-title">Answers in 1 hour, not 1 week</div>
+        <div class="lc-yc-text">Founders post a question → 5,000+ alumni reply with real experience. No scheduling, no waiting. The value is speed + trust of source.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">AI assistant (USI Brain) answers instantly from knowledge base. Community Q&A for peer answers. Alumni from past cohorts stay connected.</div>
+        <span class="lc-priority" style="background:var(--red-bg);color:var(--red)">🔴 Must-have v1</span>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-icon">🔒</div>
+        <div class="lc-yc">YC Bookface principle #2</div>
+        <div class="lc-title">Private = the product</div>
+        <div class="lc-yc-text">Founders sign NDA on joining YC. Bookface is closed. This enables radical honesty — sharing term sheets, failure stories, investor gossip. Without privacy, people share sanitized versions.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">Private cohort channels. Founders post what they can't say to investors or family. SGA sees it as a support role, not an evaluation role. Cultural trust must be built before the feature ships.</div>
+        <span class="lc-priority" style="background:var(--red-bg);color:var(--red)">🔴 Must-have v1</span>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-icon">🧭</div>
+        <div class="lc-yc">YC Bookface principle #3</div>
+        <div class="lc-title">Precision connections, not networking</div>
+        <div class="lc-yc-text">Directory filterable by batch, industry, expertise, location. "I need someone who raised Series A in Southeast Asia" → 3 results, all relevant. Volume is the enemy of trust.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">Startup directory + expert/mentor map + Vietnam investor database. Filter: sector, funding stage, expertise. AI suggests relevant connections based on current startup challenge.</div>
+        <span class="lc-priority" style="background:var(--amber-bg);color:var(--amber)">🟡 Phase 2</span>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-icon">📖</div>
+        <div class="lc-yc">YC Bookface principle #4</div>
+        <div class="lc-title">Playbooks that would "break" if public</div>
+        <div class="lc-yc-text">Investor lists with candid notes ("great for climate, slow at decisions"), real term sheet benchmarks, sales scripts that actually work. Knowledge that has value BECAUSE it's exclusive.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">Vietnam-specific playbooks: NATIF funding guide, LLC vs JSC decision, first customer scripts for VN market. Real data from past cohorts (anonymized). AI-searchable knowledge base.</div>
+        <span class="lc-priority" style="background:var(--red-bg);color:var(--red)">🔴 Must-have v1</span>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-icon">💚</div>
+        <div class="lc-yc">YC Bookface principle #5</div>
+        <div class="lc-title">You're not alone</div>
+        <div class="lc-yc-text">Founder loneliness is real and underestimated. Bookface's biggest hidden value: reading that another founder is going through the same thing you are at 11pm. Community as mental health infrastructure.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">Cohort activity feed. "3 founders posted this week about fundraising struggles." Anonymous difficulty sharing. SGA notified when a founder hasn't been active — proactive check-in trigger.</div>
+        <span class="lc-priority" style="background:var(--amber-bg);color:var(--amber)">🟡 Phase 2</span>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-icon">🤖</div>
+        <div class="lc-yc">YC Bookface principle #6</div>
+        <div class="lc-title">AI agents for operational work</div>
+        <div class="lc-yc-text">YC now deploys AI agents that auto-respond to support emails, manage event logistics, analyze batch data. 15 engineers. Half their time is building AI tooling.</div>
+        <div class="lc-uii-label">UII Hub 2.0 adaptation</div>
+        <div class="lc-uii-text">USI Brain: RAG on knowledge base + startup data. Predicts health score. Flags at-risk founders. Auto-reminds SGA of overdue check-ins. NOT a custom LLM — Claude API + our data.</div>
+        <span class="lc-priority" style="background:var(--purple-bg);color:var(--purple)">🟣 Phase 3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: FEATURE ROADMAP -->
+  <div class="page" id="page-3">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">🧩 Feature Roadmap — Bookface-inspired</div>
+      <div class="card-desc">Every feature traces back to a Bookface principle or a founder pain point. Check off features as they are built. Progress auto-saves.</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <div style="flex:1"><div class="progress-bar-wrap" style="height:8px"><div class="progress-bar-fill" id="feature-progress-bar"></div></div></div>
+        <div style="font-size:12px;color:var(--muted)" id="feature-progress-text">0 of 0 built</div>
+      </div>
+    </div>
+    <div class="feature-filters">
+      <button class="ff-btn active" onclick="filterFeatures('all',this)">All</button>
+      <button class="ff-btn" onclick="filterFeatures('Phase 1',this)">Phase 1</button>
+      <button class="ff-btn" onclick="filterFeatures('Phase 2',this)">Phase 2</button>
+      <button class="ff-btn" onclick="filterFeatures('Phase 3',this)">Phase 3</button>
+      <button class="ff-btn" onclick="filterFeatures('Phase 4',this)">Phase 4</button>
+    </div>
+    <div class="feature-list" id="feature-list"></div>
+  </div>
+
+  <!-- PAGE 4: INTERVIEW KIT -->
+  <div class="page" id="page-4">
+    <div class="card" style="background:var(--amber-bg);border-color:var(--amber);margin-bottom:14px">
+      <div style="font-size:13px;color:#78350F;line-height:1.6"><strong>⚡ YC interview method:</strong> Always ask about specific past instances, never about general preferences. "What did you actually do last Tuesday?" beats "What do you usually do?" every time. Silence after their answer = 5 seconds before your next question.</div>
+    </div>
+    <div class="iq-progress-row">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="font-weight:500">Interview progress</span><span id="iq-progress-label" style="color:var(--green);font-weight:500">0 of 8 completed</span></div>
+        <div class="progress-bar-wrap" style="height:7px"><div class="progress-bar-fill" id="iq-progress-bar"></div></div>
+      </div>
+      <button class="tb-btn" onclick="resetInterviews()" style="flex-shrink:0;font-size:11px">Reset all</button>
+    </div>
+    <div id="interview-questions"></div>
+  </div>
+
+  <!-- PAGE 5: PROJECT BOARD -->
+  <div class="page" id="page-5">
+    <div class="card" style="margin-bottom:14px;padding:14px 18px">
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Drag tasks between columns to update status. Click <strong>+ Add task</strong> to create new items. All changes save automatically.</div>
+    </div>
+    <div class="board" id="kanban-board"></div>
+  </div>
+
+  <!-- PAGE 6: NOTES FEED -->
+  <div class="page" id="page-6">
+    <div class="notes-input-area">
+      <textarea class="ni-textarea" id="note-textarea" placeholder="Log a project update, decision, insight, or blocker…"></textarea>
+      <div class="ni-footer">
+        <div class="ni-tags">
+          <button class="ni-tag-btn active" onclick="toggleNoteTag(this,'Update')">📌 Update</button>
+          <button class="ni-tag-btn" onclick="toggleNoteTag(this,'Decision')">✅ Decision</button>
+          <button class="ni-tag-btn" onclick="toggleNoteTag(this,'Blocker')">🚧 Blocker</button>
+          <button class="ni-tag-btn" onclick="toggleNoteTag(this,'Insight')">💡 Insight</button>
+          <button class="ni-tag-btn" onclick="toggleNoteTag(this,'Research')">🔬 Research</button>
+        </div>
+        <button class="post-note-btn" onclick="addNote()">Post update →</button>
+      </div>
+    </div>
+    <div id="notes-feed"></div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast">Saved</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════════ */
+const SIM_DATA = [
+  { label:'Private access & trust',    now:20, v2:80,  bk:100, w:15 },
+  { label:'Startup profiles',          now:30, v2:80,  bk:100, w:12 },
+  { label:'Community Q&A forum',       now:0,  v2:75,  bk:100, w:15 },
+  { label:'Knowledge base',            now:20, v2:70,  bk:100, w:12 },
+  { label:'AI / intelligence layer',   now:0,  v2:60,  bk:100, w:15 },
+  { label:'Mentor / investor network', now:5,  v2:50,  bk:100, w:10 },
+  { label:'Analytics & health score',  now:10, v2:75,  bk:100, w:11 },
+  { label:'Mobile experience',         now:5,  v2:65,  bk:100, w:10 },
+];
+
+const FEATURES = [
+  { id:'f1',  title:'Startup profile pages',          desc:'Self-serve profiles: overview, contacts, documents, milestones. SGA-owned, not operator-dependent.',       phase:'Phase 1', tag:'Core platform',  inspired:'Bookface directory',       priority:'critical', done:false },
+  { id:'f2',  title:'Cohort management',              desc:'Group startups by batch. Cohort dashboard for SGA and operators. Archive past cohorts.',                    phase:'Phase 1', tag:'Core platform',  inspired:'YC batch system',          priority:'critical', done:false },
+  { id:'f3',  title:'Progress tracking (milestone)',  desc:'Milestone board per startup. SGA marks progress. Visual timeline. AI flags when milestones slip.',          phase:'Phase 1', tag:'Core platform',  inspired:'YC office hours tracker',  priority:'critical', done:false },
+  { id:'f4',  title:'Community Q&A forum',            desc:'Founders post questions. SGA, alumni, and peers answer. Tagged by topic (Funding, Legal, Product, etc.).',  phase:'Phase 1', tag:'Community',      inspired:'Bookface forum',           priority:'critical', done:false },
+  { id:'f5',  title:'Knowledge base (searchable)',    desc:'Curated playbooks, templates, guides. Tagged, versioned. Powers the AI assistant via RAG.',                 phase:'Phase 1', tag:'Knowledge',      inspired:'Bookface playbooks',       priority:'critical', done:false },
+  { id:'f6',  title:'SSO login (UEH Microsoft)',      desc:'Reuse existing UEH Microsoft 365 accounts. No new password. Frictionless entry.',                           phase:'Phase 1', tag:'Infrastructure', inspired:'YC login via HN account',  priority:'high',     done:false },
+  { id:'f7',  title:'AI assistant — USI Brain',       desc:'RAG-based AI on knowledge base + startup data. Founders ask questions, get expert-level answers instantly.', phase:'Phase 2', tag:'AI layer',       inspired:'YC AI agents (2024)',      priority:'critical', done:false },
+  { id:'f8',  title:'Startup health score',           desc:'AI-generated 0–100 score based on milestone completion, SGA meeting frequency, self-reported metrics.',     phase:'Phase 2', tag:'AI layer',       inspired:'YC batch analytics',       priority:'high',     done:false },
+  { id:'f9',  title:'Early warning system',           desc:'Flags at-risk startups to SGA. Triggers: missed milestones, low forum activity, health score drop.',        phase:'Phase 2', tag:'AI layer',       inspired:'YC data intelligence',     priority:'high',     done:false },
+  { id:'f10', title:'Expert & mentor directory',      desc:'Filter mentors by expertise, availability, industry. Request office hours directly from platform.',         phase:'Phase 2', tag:'Network',        inspired:'Bookface directory',       priority:'high',     done:false },
+  { id:'f11', title:'Vietnam investor database',      desc:'Angel investors, seed VCs (Do Ventures, ESP Capital, etc.), NATIF grants. Status: active/inactive.',        phase:'Phase 2', tag:'Network',        inspired:'Bookface investor lists',  priority:'high',     done:false },
+  { id:'f12', title:'Private cohort channels',        desc:'Each cohort has a private feed. Founders share what they cannot say to investors. Trust-first design.',     phase:'Phase 2', tag:'Community',      inspired:'Bookface private safety',  priority:'high',     done:false },
+  { id:'f13', title:'Alumni network',                 desc:'Past cohort founders stay connected. "Who in past batches has solved X?" network effect grows over time.',   phase:'Phase 3', tag:'Community',      inspired:'YC alumni network',        priority:'medium',   done:false },
+  { id:'f14', title:'AI meeting summary',             desc:'SGA submits meeting audio/notes → AI generates structured summary, action items, and milestone updates.',   phase:'Phase 3', tag:'AI layer',       inspired:'YC AI agents',             priority:'medium',   done:false },
+  { id:'f15', title:'Mobile app (iOS/Android)',       desc:'Founders access the platform on mobile. Notification for new Q&A answers, AI alerts, meeting reminders.',  phase:'Phase 3', tag:'Infrastructure', inspired:'YC mobile app',            priority:'medium',   done:false },
+  { id:'f16', title:'White-label licensing module',   desc:'Package the platform for other incubators. Custom branding, isolated data. Billing and access control.',   phase:'Phase 4', tag:'Commercialization', inspired:'YC Tools model',        priority:'low',      done:false },
+  { id:'f17', title:'Analytics dashboard (public)',   desc:'Aggregate ecosystem stats: startups raised, jobs created, revenue. For UII leadership and public reporting.',phase:'Phase 4', tag:'Core platform', inspired:'YC Demo Day stats',       priority:'low',      done:false },
+];
+
+const INTERVIEW_QS = [
+  { id:'iq1', phase:'Warm-up', phaseColor:'#FEF3C7', phaseText:'#92400E', q:'Kể cho tôi nghe về startup của bạn — không phải pitch, mà kể về tuần này bạn đang làm gì.', why:"Phá vỡ 'pitch mode'. Founder sẽ slide vào những gì đang chiếm đầu óc họ nhất. Đó là context thực.", probes:['Tuần này milestone quan trọng nhất bạn đang theo là gì?','Ai ngoài team bạn đang trao đổi nhiều nhất gần đây?'] },
+  { id:'iq2', phase:'Pain discovery', phaseColor:'#EDE9FE', phaseText:'#6D28D9', q:'Lần gần nhất bạn bị stuck — không biết phải làm gì tiếp — là khi nào? Kể cụ thể.', why:"Luôn hỏi về instance cụ thể. Ký ức cụ thể sinh ra data thật. Câu hỏi chung chung sinh ra câu trả lời lý tưởng.", probes:['Hôm đó là mấy giờ? Bạn đang ở đâu?','Bạn mở cái gì ra đầu tiên để tìm câu trả lời?','Cuối cùng bạn giải quyết nó như thế nào — hoặc không giải quyết được?'] },
+  { id:'iq3', phase:'Pain discovery', phaseColor:'#EDE9FE', phaseText:'#6D28D9', q:'Nếu tôi nhìn vào điện thoại của bạn lúc 10 giờ tối — bạn đang nhắn tin với ai về startup?', why:"Reveal ai founder thực sự tin tưởng. Thường là bạn bè đã làm startup, không phải mentor chính thức. Đây là gap cần fill.", probes:['Họ là ai — cũng là founder hay người khác?','Bạn hỏi họ loại câu hỏi gì mà bạn không hỏi người khác?','Có điều gì bạn không hỏi ai không? Tại sao?'] },
+  { id:'iq4', phase:'Pain discovery', phaseColor:'#EDE9FE', phaseText:'#6D28D9', q:'Kể về lần cuối bạn cần thông tin để đưa ra một quyết định quan trọng. Bạn tìm ở đâu?', why:"Reveal 'information foraging behavior' thực. Founder đang dùng gì thay cho USI Hub — Google, Facebook group, gọi điện cho bạn?", probes:['Mất bao lâu để bạn tìm được câu trả lời đủ để hành động?','Bạn tin tưởng nguồn đó đến mức nào? Tại sao?','Có lần nào bạn quyết định mà không có đủ thông tin? Điều gì xảy ra?'] },
+  { id:'iq5', phase:'Pain discovery', phaseColor:'#EDE9FE', phaseText:'#6D28D9', q:'Trong 3 tháng qua, điều gì chiếm nhiều thời gian nhất mà bạn nghĩ "đáng lẽ không cần mất nhiều thời gian đến vậy"?', why:"Tìm 'time thieves' ẩn mà founder đã normalize. Họ không complain vì coi đó là bình thường. Khi được hỏi thẳng, họ mới nhận ra.", probes:['Cụ thể bước nào trong quá trình đó mất thời gian nhất?','Bạn đã thử cách nào để rút ngắn nó chưa?','Nếu bạn lấy lại được một nửa thời gian đó — bạn sẽ dùng để làm gì?'] },
+  { id:'iq6', phase:'Trust & safety', phaseColor:'#D1FAF5', phaseText:'#065F46', q:'Có điều gì về hành trình startup của bạn mà bạn cảm thấy không thể chia sẻ với người ngoài không?', why:"Câu hỏi psychological safety — reveal những gì founder cần safe space để nói. Khoảng lặng ở đây = data quan trọng nhất.", probes:['Tại sao bạn không chia sẻ điều đó? Bạn sợ điều gì?','Có ai bạn đã chia sẻ không? Phản ứng của họ thế nào?','Nếu có một nơi an toàn để nói — bạn muốn nói chuyện với ai?'] },
+  { id:'iq7', phase:'Current platform', phaseColor:'#FEE2E2', phaseText:'#991B1B', q:'Khi bạn nghĩ đến USI Hub — cảm giác đầu tiên của bạn là gì? Kể thật.', why:"Hỏi về sản phẩm hiện tại SAU khi đã build trust. Ở đây founder sẽ nói thật vì đã warm up. Không hỏi ở đầu buổi.", probes:['Lần gần nhất bạn mở USI Hub là khi nào? Bạn mở để làm gì?','Có phần nào bạn thấy hữu ích không? Tại sao phần đó hoạt động?','Nếu USI Hub biến mất ngày mai — bạn có nhận ra không?'] },
+  { id:'iq8', phase:'Dream outcome', phaseColor:'#FAECE7', phaseText:'#9A3412', q:'Nếu tôi có thể cho bạn một thứ — một thông tin, một kết nối, một công cụ — mà sẽ thay đổi đáng kể tuần tới của bạn, đó sẽ là thứ gì?', why:"Hỏi về outcome, không phải feature. Từ đây ta biết cần build gì. YC dùng câu này trong office hours để cut to the chase.", probes:['Điều đó sẽ thay đổi công việc của bạn cụ thể như thế nào?','Tại sao bạn chưa có nó? Ai hoặc cái gì đang block?','Nếu có nó rồi — 3 tháng sau startup của bạn trông như thế nào?'] },
+];
+
+const INITIAL_TASKS = {
+  todo:[
+    { id:'t1', tag:'Research', tagColor:'#EDE9FE', tagText:'#6D28D9', text:'Schedule 8 founder interviews', meta:'Phase 1 · Owner: Team' },
+    { id:'t2', tag:'Design', tagColor:'#D1FAF5', tagText:'#065F46', text:'Create wireframes for startup profile page', meta:'Phase 1 · Owner: Team' },
+    { id:'t3', tag:'Funding', tagColor:'#FEF3C7', tagText:'#92400E', text:'Draft NATIF grant application outline', meta:'Phase 3 · Owner: Team' },
+    { id:'t4', tag:'IP', tagColor:'#F3E8FF', tagText:'#7C3AED', text:'Research IP registration process (Cục BQTG)', meta:'Phase 3 · Owner: Team' },
+  ],
+  inprogress:[
+    { id:'t5', tag:'Research', tagColor:'#EDE9FE', tagText:'#6D28D9', text:'Benchmark YC Bookface features vs USI Hub gap', meta:'Phase 1 · This dashboard ✓' },
+  ],
+  review:[],
+  done:[
+    { id:'t6', tag:'Research', tagColor:'#EDE9FE', tagText:'#6D28D9', text:'Read all 3 USI Hub guideline documents', meta:'Completed · Operator + SGA guides' },
+    { id:'t7', tag:'Research', tagColor:'#EDE9FE', tagText:'#6D28D9', text:'YC Bookface origin & architecture research', meta:'Completed · Full benchmark done' },
+  ]
+};
+
+/* ══════════════════════════════════════════════════════
+   LOCALSTORAGE STORE
+══════════════════════════════════════════════════════ */
+const STORE_KEY = 'usi_hub_dashboard_v1';
+let state = {};
+function loadState(){
+  try{ state = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ state = {}; }
+  if(!state.features) state.features = {};
+  if(!state.iqDone) state.iqDone = {};
+  if(!state.iqNotes) state.iqNotes = {};
+  if(!state.notes) state.notes = [];
+  if(!state.tasks) state.tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+}
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  const now = new Date();
+  document.getElementById('last-saved-label').textContent = 'Saved ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  showToast('Auto-saved');
+}
+function showToast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ══════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════ */
+const PAGE_TITLES = ['Dashboard','Pain Points','Bookface Lessons','Feature Roadmap','Interview Kit','Project Board','Notes Feed'];
+function nav(i){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+i).classList.add('active');
+  document.getElementById('nav-'+i).classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[i];
+}
+
+/* ══════════════════════════════════════════════════════
+   RADAR CHART
+══════════════════════════════════════════════════════ */
+function buildRadar(){
+  const labels = SIM_DATA.map(d=>d.label.split(' ').slice(0,3).join(' '));
+  new Chart(document.getElementById('radar-chart'),{
+    type:'radar',
+    data:{
+      labels,
+      datasets:[
+        { label:'Current USI Hub', data:SIM_DATA.map(d=>d.now), borderColor:'#DC2626', backgroundColor:'rgba(220,38,38,.1)', borderWidth:2, pointRadius:3 },
+        { label:'USI Hub 2.0',     data:SIM_DATA.map(d=>d.v2),  borderColor:'#F06B1F', backgroundColor:'rgba(240,107,31,.1)', borderWidth:2, pointRadius:3 },
+        { label:'Bookface',        data:SIM_DATA.map(d=>d.bk),  borderColor:'#059669', backgroundColor:'rgba(5,150,105,.05)', borderWidth:1.5, borderDash:[4,3], pointRadius:2 },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      scales:{ r:{ min:0, max:100, ticks:{ stepSize:25, font:{size:9}, color:'#9CA3AF' }, pointLabels:{ font:{size:9}, color:'#6B7280' }, grid:{ color:'#E5E7EB' }, angleLines:{ color:'#E5E7EB' } } },
+      plugins:{ legend:{ display:false } }
+    }
+  });
+}
+
+function buildSimBars(){
+  const c = document.getElementById('sim-bars-container');
+  const nowAvg = Math.round(SIM_DATA.reduce((a,d)=>a+d.now*d.w,0)/SIM_DATA.reduce((a,d)=>a+d.w,0));
+  const v2Avg  = Math.round(SIM_DATA.reduce((a,d)=>a+d.v2*d.w,0)/SIM_DATA.reduce((a,d)=>a+d.w,0));
+  c.innerHTML = `<div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap">
+    <div style="text-align:center"><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#DC2626;line-height:1">${nowAvg}%</div><div style="font-size:10px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em">Current similarity</div></div>
+    <div style="text-align:center"><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#F06B1F;line-height:1">${v2Avg}%</div><div style="font-size:10px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em">Vision target</div></div>
+    <div style="text-align:center"><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#059669;line-height:1">100%</div><div style="font-size:10px;color:#6B7280;text-transform:uppercase;letter-spacing:.05em">Bookface benchmark</div></div>
+  </div>` +
+  SIM_DATA.map(d=>`
+    <div class="sim-row">
+      <div class="sim-row-header">
+        <span class="sim-row-label">${d.label}</span>
+        <span class="sim-row-scores" style="color:#6B7280">Now: <strong style="color:#DC2626">${d.now}%</strong> → Target: <strong style="color:#F06B1F">${d.v2}%</strong></span>
+      </div>
+      <div class="sim-track" style="height:10px">
+        <div class="sim-fill-now" style="width:${d.now}%;z-index:2"></div>
+        <div class="sim-fill-v2" style="width:${d.v2}%;background:#F06B1F;opacity:.25;position:absolute;top:0;left:0;height:100%;border-radius:3px"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   FEATURES
+══════════════════════════════════════════════════════ */
+const TAG_COLORS = {
+  'Core platform':['#E8F0FE','#1E3A8A'], 'Community':['#D1FAF5','#065F46'],
+  'Knowledge':['#EDE9FE','#6D28D9'], 'AI layer':['#F3E8FF','#7C3AED'],
+  'Network':['#FEF3C7','#92400E'], 'Infrastructure':['#F1F3F9','#374151'],
+  'Commercialization':['#FEE2E2','#991B1B']
+};
+const PRIORITY_COLORS = { critical:'#FEE2E2', high:'#FEF3C7', medium:'#E8F0FE', low:'#F1F3F9' };
+let featureFilter = 'all';
+
+function buildFeatures(filter){
+  const list = document.getElementById('feature-list');
+  const filtered = filter==='all' ? FEATURES : FEATURES.filter(f=>f.phase===filter);
+  list.innerHTML = filtered.map(f=>{
+    const done = !!state.features[f.id];
+    const [bg,tc] = TAG_COLORS[f.tag]||['#F1F3F9','#374151'];
+    return `<div class="feature-item ${done?'done':''}" id="fi-${f.id}" onclick="toggleFeature('${f.id}')">
+      <div class="fi-check">${done?'✓':''}</div>
+      <div class="fi-body">
+        <div class="fi-title">${f.title}</div>
+        <div class="fi-desc">${f.desc}</div>
+        <div class="fi-meta">
+          <span class="fi-tag" style="background:${bg};color:${tc}">${f.tag}</span>
+          <span class="fi-phase" style="color:#9CA3AF">${f.phase}</span>
+          <span class="fi-inspired">✦ ${f.inspired}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateFeatureProgress();
+}
+
+function toggleFeature(id){
+  state.features[id] = !state.features[id];
+  const el = document.getElementById('fi-'+id);
+  const check = el.querySelector('.fi-check');
+  if(state.features[id]){ el.classList.add('done'); check.textContent='✓'; }
+  else { el.classList.remove('done'); check.textContent=''; }
+  updateFeatureProgress(); saveState(); updateOverview();
+}
+
+function updateFeatureProgress(){
+  const total = FEATURES.length;
+  const done = Object.values(state.features).filter(Boolean).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  const bar = document.getElementById('feature-progress-bar');
+  const txt = document.getElementById('feature-progress-text');
+  if(bar) bar.style.width = pct+'%';
+  if(txt) txt.textContent = `${done} of ${total} built`;
+}
+
+function filterFeatures(phase, btn){
+  featureFilter = phase;
+  document.querySelectorAll('.ff-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildFeatures(phase);
+}
+
+/* ══════════════════════════════════════════════════════
+   INTERVIEW KIT
+══════════════════════════════════════════════════════ */
+function buildInterviews(){
+  const c = document.getElementById('interview-questions');
+  c.innerHTML = INTERVIEW_QS.map(q=>{
+    const done = !!state.iqDone[q.id];
+    const note = state.iqNotes[q.id]||'';
+    return `<div class="iq-card" id="iqc-${q.id}">
+      <div class="iq-header" onclick="toggleIQ('${q.id}')">
+        <div class="iq-num" style="background:${q.phaseColor};color:${q.phaseText}">${INTERVIEW_QS.indexOf(q)+1}</div>
+        <div class="iq-q">
+          <div class="iq-q-text">${q.q}</div>
+          <span class="iq-phase-tag" style="background:${q.phaseColor};color:${q.phaseText}">${q.phase}</span>
+        </div>
+        <div class="iq-status">
+          <div class="iq-check ${done?'done':''}" id="iqck-${q.id}" onclick="event.stopPropagation();markIQ('${q.id}')">${done?'✓':''}</div>
+        </div>
+      </div>
+      <div class="iq-body">
+        <div class="iq-why">${q.why}</div>
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#9CA3AF;margin-bottom:6px">Follow-up probes</div>
+        <ul class="iq-probes">${q.probes.map(p=>`<li>${p}</li>`).join('')}</ul>
+        <div class="iq-note-label">Interview notes</div>
+        <textarea class="iq-note" id="iqn-${q.id}" placeholder="Record key quotes, observations, insights from this question…" oninput="saveIQNote('${q.id}')" >${note}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+  updateIQProgress();
+}
+
+function toggleIQ(id){
+  document.getElementById('iqc-'+id).classList.toggle('open');
+}
+function markIQ(id){
+  state.iqDone[id] = !state.iqDone[id];
+  const ck = document.getElementById('iqck-'+id);
+  if(state.iqDone[id]){ ck.classList.add('done'); ck.textContent='✓'; }
+  else { ck.classList.remove('done'); ck.textContent=''; }
+  updateIQProgress(); saveState(); updateOverview();
+}
+function saveIQNote(id){
+  state.iqNotes[id] = document.getElementById('iqn-'+id).value;
+  debounce(saveState, 1000)();
+}
+function updateIQProgress(){
+  const done = Object.values(state.iqDone).filter(Boolean).length;
+  const pct = Math.round(done/8*100);
+  const bar = document.getElementById('iq-progress-bar');
+  const lbl = document.getElementById('iq-progress-label');
+  if(bar) bar.style.width=pct+'%';
+  if(lbl) lbl.textContent=`${done} of 8 completed`;
+}
+function resetInterviews(){
+  if(!confirm('Reset all interview progress?')) return;
+  state.iqDone={}; state.iqNotes={};
+  buildInterviews(); saveState(); updateOverview();
+}
+
+/* ══════════════════════════════════════════════════════
+   KANBAN
+══════════════════════════════════════════════════════ */
+const COL_LABELS = { todo:'To Do', inprogress:'In Progress', review:'Review', done:'Done' };
+const COL_COLORS = { todo:'#6B7280', inprogress:'#D97706', review:'#7C3AED', done:'#059669' };
+let dragTask=null, dragFrom=null;
+
+function buildKanban(){
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = Object.entries(COL_LABELS).map(([col,label])=>{
+    const tasks = state.tasks[col]||[];
+    return `<div class="board-col" id="col-${col}" ondragover="event.preventDefault()" ondrop="dropTask('${col}')">
+      <div class="bc-header">
+        <span class="bc-title" style="color:${COL_COLORS[col]}">${label}</span>
+        <span class="bc-count">${tasks.length}</span>
+      </div>
+      <div id="tasks-${col}">
+        ${tasks.map(t=>taskHTML(t)).join('')}
+      </div>
+      <button class="add-task-btn" onclick="addTask('${col}')">+ Add task</button>
+    </div>`;
+  }).join('');
+}
+
+function taskHTML(t){
+  return `<div class="board-task" draggable="true" id="bt-${t.id}" ondragstart="dragTask='${t.id}';dragFrom=this.closest('.board-col').id.replace('col-','')">
+    <div class="bt-tag" style="background:${t.tagColor};color:${t.tagText}">${t.tag}</div>
+    <div class="bt-text">${t.text}</div>
+    <div class="bt-meta">${t.meta}</div>
+  </div>`;
+}
+
+function dropTask(toCol){
+  if(!dragTask||!dragFrom||dragFrom===toCol) return;
+  const fromTasks = state.tasks[dragFrom];
+  const idx = fromTasks.findIndex(t=>t.id===dragTask);
+  if(idx<0) return;
+  const [task] = fromTasks.splice(idx,1);
+  state.tasks[toCol].unshift(task);
+  buildKanban(); saveState();
+}
+
+function addTask(col){
+  const text = prompt('Task description:');
+  if(!text||!text.trim()) return;
+  const tag = prompt('Tag (e.g. Research / Design / Funding / IP):', 'Update')||'Update';
+  const id = 't' + Date.now();
+  state.tasks[col].unshift({ id, tag, tagColor:'#E8F0FE', tagText:'#1E3A8A', text:text.trim(), meta:new Date().toLocaleDateString('en-GB') });
+  buildKanban(); saveState();
+}
+
+/* ══════════════════════════════════════════════════════
+   NOTES FEED
+══════════════════════════════════════════════════════ */
+let activeNoteTag = 'Update';
+const NOTE_TAG_COLORS = { 'Update':['#E8F0FE','#1E3A8A'], 'Decision':['#D1FAE5','#065F46'], 'Blocker':['#FEE2E2','#991B1B'], 'Insight':['#EDE9FE','#6D28D9'], 'Research':['#FEF3C7','#92400E'] };
+const AVATARS = ['#1A3A8F','#0E7A6E','#F06B1F','#7C3AED','#DC2626'];
+
+function toggleNoteTag(btn, tag){
+  document.querySelectorAll('.ni-tag-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); activeNoteTag = tag;
+}
+
+function addNote(){
+  const textarea = document.getElementById('note-textarea');
+  const text = textarea.value.trim();
+  if(!text) return;
+  const note = { id:'n'+Date.now(), text, tag:activeNoteTag, time:new Date().toISOString(), author:'Project Team' };
+  state.notes.unshift(note);
+  textarea.value = '';
+  renderNotes(); saveState(); updateOverview();
+}
+
+function renderNotes(){
+  const feed = document.getElementById('notes-feed');
+  if(!state.notes.length){ feed.innerHTML='<div style="text-align:center;padding:32px;color:#9CA3AF;font-size:13px">No updates yet. Be the first to log one.</div>'; return; }
+  feed.innerHTML = state.notes.map((n,i)=>{
+    const [bg,tc] = NOTE_TAG_COLORS[n.tag]||['#E8F0FE','#1E3A8A'];
+    const d = new Date(n.time);
+    const timeStr = d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const av = AVATARS[i%AVATARS.length];
+    return `<div class="note-card">
+      <div class="nc-avatar" style="background:${av}">PT</div>
+      <div class="nc-body">
+        <div class="nc-meta">
+          <span class="nc-author">${n.author}</span>
+          <span class="nc-time">${timeStr}</span>
+          <span class="nc-badge" style="background:${bg};color:${tc}">${n.tag}</span>
+          <button class="nc-del" onclick="deleteNote('${n.id}')">✕</button>
+        </div>
+        <div class="nc-text">${n.text.replace(/\n/g,'<br>')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteNote(id){
+  state.notes = state.notes.filter(n=>n.id!==id);
+  renderNotes(); saveState(); updateOverview();
+}
+
+function showAddNote(){
+  nav(6);
+  setTimeout(()=>document.getElementById('note-textarea').focus(),100);
+}
+
+/* ══════════════════════════════════════════════════════
+   OVERVIEW UPDATE
+══════════════════════════════════════════════════════ */
+function updateOverview(){
+  const doneF = Object.values(state.features).filter(Boolean).length;
+  document.getElementById('ov-features-done').textContent = doneF;
+  document.getElementById('ov-features-total').textContent = FEATURES.length;
+  const doneQ = Object.values(state.iqDone).filter(Boolean).length;
+  document.getElementById('ov-iq-done').textContent = doneQ;
+  document.getElementById('ov-notes').textContent = state.notes.length;
+
+  const prev = document.getElementById('recent-notes-preview');
+  if(!state.notes.length){ prev.innerHTML='<div style="font-size:12px;color:#9CA3AF;text-align:center;padding:20px 0">No updates yet.</div>'; return; }
+  prev.innerHTML = state.notes.slice(0,3).map(n=>{
+    const [bg,tc] = NOTE_TAG_COLORS[n.tag]||['#E8F0FE','#1E3A8A'];
+    const d = new Date(n.time);
+    const ts = d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    return `<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #F1F3F9">
+      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:${bg};color:${tc};flex-shrink:0;margin-top:1px">${n.tag}</span>
+      <span style="font-size:12px;color:#374151;line-height:1.5;flex:1">${n.text.slice(0,80)}${n.text.length>80?'…':''}</span>
+      <span style="font-size:10px;color:#9CA3AF;flex-shrink:0">${ts}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════════════════ */
+function exportProject(){
+  const data = { exportedAt: new Date().toISOString(), features: state.features, interviewProgress: state.iqDone, interviewNotes: state.iqNotes, notes: state.notes };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='usi-hub-dashboard-export-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); showToast('Exported!');
+}
+
+/* ══════════════════════════════════════════════════════
+   DEBOUNCE
+══════════════════════════════════════════════════════ */
+let debounceTimers={};
+function debounce(fn,delay){ return function(...args){ clearTimeout(debounceTimers[fn]); debounceTimers[fn]=setTimeout(()=>fn(...args),delay); }; }
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+function init(){
+  loadState();
+  buildRadar();
+  buildSimBars();
+  buildFeatures('all');
+  buildInterviews();
+  buildKanban();
+  renderNotes();
+  updateOverview();
+  updateFeatureProgress();
+  updateIQProgress();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
